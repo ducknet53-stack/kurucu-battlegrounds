@@ -127,7 +127,7 @@ input{width:min(240px,70%);padding:9px 12px;border-radius:11px;border:2px solid 
   <button id="fok" class="small">Aç</button>
  </div>
  <div id="roomInfo"></div>
- <div class="controlsText"><b>A/D</b> yürü · <b>W</b> zıpla (çift zıplama) · <b>F / tık</b> M1 kombosu: 4 vuruş, 4. ragdoll fırlatır · <b>W+F</b> 4. vuruş uppercut · havada <b>F</b> 4. vuruş down slam · <b>Q</b> ani hız patlaması · <b>S</b> blok/savuşturma · <b>1-2-3-4</b> yetenek · <b>R</b> özel · <b>G</b> uyanış (ulti dolunca). Telefonda köşe butonları var, yatay oyna.</div>
+ <div class="controlsText"><b>A/D</b> yürü · <b>W</b> zıpla (çift zıplama) · <b>F / tık</b> M1 kombosu: 4 vuruş, 4. ragdoll fırlatır · <b>W+F</b> 4. vuruş uppercut · havada <b>F</b> 4. vuruş down slam · <b>Q</b> ani hız patlaması · <b>S</b> blok/savuşturma · <b>1-2-3-4</b> yetenek · <b>R</b> özel · <b>G</b> uyanış (ulti dolunca). <b>Kurucu/Thragg:</b> havada <b>1</b> Hava Yakalama (yakalayıp yere çak) · havada <b>F</b> hava M1 yumruk yağmuru · <b>S+1</b> Boğazdan Kaldırma · <b>S+2</b> Kafa Ezme (Head Crush) · yakınken <b>2</b> El Kesmesi · M1 zincirinde ileri basılı <b>F</b> Omuz Darbesi · uyanışta <b>R</b> Regent's Execution, <b>S+2</b> Head Crush Finisher. Telefonda köşe butonları var, yatay oyna.</div>
 </div>
 <div id="lobby" class="panel">
  <h2>Oda hazır, maç bekliyor</h2>
@@ -197,7 +197,7 @@ let keys={},touchKeys={},sfxQueue=[];
 const CHARS={
  kurucu:{name:'Kurucu',color:'#f5b921',head:'hollow',hp:340,speed:235,power:1.25,scale:1.18,locked:true,
   desc:'Altın Kurucu: taç + pelerin, Thragg tarzı acımasız yumruklar ve uçuş. Sadece kurucu koduyla seçilir.',
-  abil:['Yerde Sürükle','Delici El','Kurucu Hükmü (yer çatlatma)','Gökyüzü Yağmuru'],short:['Sürükle','Delici El','Hüküm','Gök Yağmuru'],special:'Çene Kıran Karşı Saldırı',specialShort:'Çene Kıran',awaken:'STAGE 2: Hız Saldırısı + Gök Gürültüsü'},
+  abil:['Yerde Sürükle · Havada 1: Hava Yakalama · S+1: Boğazdan Kaldırma','Delici El (yakında El Kesmesi) · S+2: Kafa Ezme','Kurucu Hükmü (yer çatlatma)','Gökyüzü Yağmuru'],short:['Sürükle','Delici El','Hüküm','Gök Yağmuru'],special:'Çene Kıran (uyanışta Regent\'s Execution)',specialShort:'Çene Kıran',awaken:'STAGE 2: Hız Saldırısı + Gök Gürültüsü'},
  chosen:{name:'The Chosen One',color:'#15151c',head:'hollow',hp:300,speed:275,power:1.15,scale:1.05,
   desc:'Siyah efsane. Ateş yumrukları/nefesi, buz, lazer göz ve uçuş.',
   abil:['Lazer Göz','Buz Dondurma','Ateş Nefesi','Uçuş Yumruğu'],short:['Lazer Göz','Buz','Ateş Nefesi','Uçuş'],special:'Çift Lazer Fırtınası',specialShort:'Çift Lazer',awaken:'Seçilmiş Güç'},
@@ -305,6 +305,8 @@ function sfx(name,remote){if(!remote)sfxQueue.push(name);if(!soundOn)return;
   case 'thunderClap':thunderClap();break;
   case 'speedBurst':noiseS(.32,.24,2600,'bandpass');tone(240,900,.28,'sawtooth',.07);break;
   case 'groundBoom':heavyPunch(true);noiseS(.8,.4,180,'lowpass',.03);break;
+  case 'thraggChop':noiseS(.14,.3,2800,'bandpass');heavyPunch(true);break;
+  case 'headCrush':deepGrowl(.5);noiseS(.3,.32,420,'lowpass');tone(70,34,.34,'sawtooth',.22);break;
   case 'glitch':glitchSfx();break;
   case 'ink':noiseS(.2,.22,1500,'bandpass');tone(700,180,.22,'triangle',.14);break;
   case 'code':[880,1320,660,1760].forEach((f,i)=>tone(f,f*.6,.09,'square',.1,i*.06));noiseS(.3,.18,2400,'bandpass',.05);break;
@@ -328,7 +330,7 @@ function makeFighter(slot,charId,name,control,x){
   lockT:0,recoverT:0,armorT:0,invulnT:0,parryT:0,parryCd:0,downT:0,getupT:0,ragdollT:0,landT:0,skidT:0,idleT:0,gaze:0,awakenBlastT:0,bufferKind:'',bufferIdx:-1,bufferT:0,
   squash:0,spin:0,spinV:0,wasAir:false,flinchT:0,flinchDir:1,throneT:0,throneTick:0,crownOut:false,celebrate:0,infectT:0,infectSrc:-1,infectTick:0,aiT:rnd(0,.5),aiJumpT:rnd(1,3),lastInput:0,
   atkKind:'m1',atkDur:.3,comboHits:0,comboHitT:0,dragT:0,dragSlot:-1,dragPhase:0,dragTick:0,grabbedBy:-1,counterT:0,flyT:0,flyHit:false,blitzT:0,blitzTick:0,
-  actKind:'',actT:0,actDur:0,hukumT:0,pierceT:0,pierceHit:false,
+  actKind:'',actT:0,actDur:0,hukumT:0,pierceT:0,pierceHit:false,grabKind:'',grabT:0,grabSlot:-1,grabTick:0,shoulderCd:0,
   inp:blankInput(),prev:blankInput()};}
 function freshState(){return{running:false,waiting:false,over:false,winner:-1,mode:'menu',time:0,map:selectedMap,roomMode:'ffa',duel:null,
  shake:0,hitstop:0,slowmo:0,flash:0,zoom:0,zoomX:480,zoomY:300,cineT:0,cineMax:0,cineSlot:-1,msg:'',msgT:0,endT:0,training:false,endVote:{},
@@ -362,10 +364,11 @@ function startDown(p,dur){if(!p||p.dead||p.downT>0||p.getupT>0||p.grabbedBy>=0)r
  burst(p.x,p.y-8,'#c9b18a',18,190,.55,5);return true;}
 function beginGetup(p){p.downT=0;p.getupT=.55;p.invulnT=Math.max(p.invulnT,.85);p.stunT=0;p.vx=0;
  setLock(p,.55,.28);startAct(p,'getup',.55);burst(p.x,p.y-6,'#ffffff',10,130,.4,4);}
-function releaseGrabbed(atk){if(!atk||atk.dragSlot<0)return;const t=ownerOf(atk.dragSlot);
- if(t&&t.grabbedBy===atk.slot){t.grabbedBy=-1;t.stunT=Math.min(t.stunT,.25);
-  if(!t.dead&&t.onGround)startDown(t,.65);else if(!t.dead)t.ragdollT=Math.max(t.ragdollT,.9);}
- atk.dragSlot=-1;atk.dragPhase=0;}
+function releaseGrabbed(atk){if(!atk)return;
+ for(const slot of[atk.dragSlot,atk.grabSlot]){if(slot===undefined||slot<0)continue;const t=ownerOf(slot);
+  if(t&&t.grabbedBy===atk.slot){t.grabbedBy=-1;t.stunT=Math.min(t.stunT,.25);
+   if(!t.dead&&t.onGround)startDown(t,.65);else if(!t.dead)t.ragdollT=Math.max(t.ragdollT,.9);}}
+ atk.dragSlot=-1;atk.dragPhase=0;atk.grabSlot=-1;atk.grabKind='';atk.grabT=0;}
 
 function damage(t,amt,src,kx,ky,opts){
  opts=opts||{};if(!t||t.dead||G.over)return 0;
@@ -376,10 +379,12 @@ function damage(t,amt,src,kx,ky,opts){
   src.stunT=Math.max(src.stunT,.34);setLock(src,.48,.3);src.vx=-t.face*300;return 0;}
  if(t.charId==='kurucu'&&t.counterT>0&&src&&src!==t&&!opts.noCounter&&!opts.trueDmg&&Math.abs(src.x-t.x)<210){
   t.counterT=0;t.atkKind='counter';t.atkStage=3;t.atkDur=.45;t.atkAnim=.45;t.face=src.x>=t.x?1:-1;
-  addText(t.x,t.y-165,'ÇENE KIRAN!','#ffd84d',27);sfx('thraggGrowl');sfx('thraggPunchBig');zoomPunch(t.x,t.y-90,.1);
-  G.hitstop=Math.max(G.hitstop,.11);G.shake=Math.max(G.shake,13);
-  burst(src.x,src.y-92,'#ffd84d',34,340,.6,6);
-  damage(src,27*dmgMul(t),t,t.face*680,-420,{noCounter:true,ragdoll:true,stun:.5});
+  const exec=t.awakenT>0;
+  addText(t.x,t.y-165,exec?"REGENT'S EXECUTION!":'ÇENE KIRAN!',exec?'#ff5a4d':'#ffd84d',exec?29:27);sfx('thraggGrowl');sfx('thraggPunchBig');if(exec)sfx('headCrush');zoomPunch(t.x,t.y-90,exec?.14:.1);
+  G.hitstop=Math.max(G.hitstop,exec?.15:.11);G.shake=Math.max(G.shake,exec?17:13);
+  burst(src.x,src.y-92,exec?'#ff5a2a':'#ffd84d',exec?48:34,380,.65,6);
+  if(exec){startAct(t,'execution',.55);groundCracks(src.x,'#ff5a2a',30);dust(src.x,GROUND,18,t.face);}
+  damage(src,(exec?38:27)*dmgMul(t),t,t.face*(exec?780:680),exec?-500:-420,{noCounter:true,ragdoll:true,stun:exec?.8:.5});
   return 0;}
  if(t.dashT>0&&!opts.trueDmg){addText(t.x,t.y-120,'KAÇTI','#bfe3ff',15);return 0;}
  let blocked=false;
@@ -441,14 +446,27 @@ function groundCracks(x,color,n){for(let i=0;i<(n||14);i++){
  G.particles.push({x:x+rnd(-70,70),y:GROUND-rnd(0,5),vx:rnd(-190,190),vy:rnd(-230,-40),
   life:rnd(.35,.8),max:.8,color:color||'#8a6a4a',size:rnd(2.5,6)});}}
 function doPunch(p){
- if(p.atkCd>0||p.dead||p.freezeT>0||p.stunT>0||p.dragT>0||p.lockT>0||p.downT>0||p.getupT>0||p.grabbedBy>=0||p.actT>0)return;
+ if(p.atkCd>0||p.dead||p.freezeT>0||p.stunT>0||p.dragT>0||p.lockT>0||p.downT>0||p.getupT>0||p.grabbedBy>=0||p.actT>0||p.grabKind)return;
  const kurucu=p.charId==='kurucu',sword=p.charId==='darklord',muse=p.charId==='muse';
+ // Omuz Darbesi: M1 zincirinin ortasında ileri basılıyken F = omuzla savurma (cooldown'lı)
+ if(kurucu&&p.onGround&&p.comboT>0&&p.combo>=2&&p.shoulderCd<=0&&
+    ((p.face>0&&p.inp.right)||(p.face<0&&p.inp.left))){
+  p.combo=0;p.comboT=0;p.atkKind='shoulder';p.atkStage=3;p.atkDur=.46;p.atkAnim=.46;
+  p.castAnim=0;p.actKind='';p.actT=0;p.atkCd=.85;p.shoulderCd=4;p.dashT=.18;
+  p.vx=p.face*640;p.armorT=Math.max(p.armorT,.32);sfx('speedBurst');
+  speedLines(p.x,p.y,p.face,14,'rgba(255,220,150,.9)');
+  burst(p.x+p.face*44,p.y-78,'#ffd84d',24,330,.45,5);
+  const hitS=meleeHit(p,122,24,740,-280,{ragdoll:true,stun:.6,vrange:150});
+  if(hitS){sfx('thraggPunchBig');G.hitstop=Math.max(G.hitstop,.1);G.shake=Math.max(G.shake,13);
+   zoomPunch(p.x+p.face*70,p.y-80,.1);addText(p.x,p.y-165,'OMUZ DARBESİ!','#ffd84d',24);
+   const tS=nearestEnemy(p);if(tS)groundCracks(tS.x,'#c98a00',22);}
+  setLock(p,.52,.34);return;}
  p.combo=p.comboT>0?Math.min(3,p.combo+1):0;
  const stage=p.combo;
- p.atkKind=stage===3?(p.inp&&p.inp.jump?'upper':(!p.onGround?'slam':'m1')):'m1';
+ p.atkKind=(kurucu&&!p.onGround&&!(stage===3&&p.inp&&p.inp.jump))?'airm1':stage===3?(p.inp&&p.inp.jump?'upper':(!p.onGround?'slam':'m1')):'m1';
  p.comboT=stage===3?0:1.15;p.atkStage=stage;
- p.atkDur=kurucu?.42:muse?.24:.3;p.atkAnim=p.atkDur;p.castAnim=0;p.actKind='';p.actT=0;
- p.atkCd=stage===3?(kurucu?.72:muse?.5:.55):(kurucu?.44:muse?.27:.31);
+ p.atkDur=kurucu?(p.atkKind==='airm1'?.3:.42):muse?.24:.3;p.atkAnim=p.atkDur;p.castAnim=0;p.actKind='';p.actT=0;
+ p.atkCd=p.atkKind==='airm1'?(stage===3?.72:.34):stage===3?(kurucu?.72:muse?.5:.55):(kurucu?.44:muse?.27:.31);
  if(muse&&stage===3){const foe=nearestEnemy(p); // glitch: son vuruş arkadan
   if(foe&&Math.abs(foe.x-p.x)<300&&Math.abs(foe.y-p.y)<190){
    G.trails.push({x:p.x,y:p.y,face:p.face,charId:p.charId,phase:p.phase,life:.32,awaken:p.awakenT>0});
@@ -458,12 +476,16 @@ function doPunch(p){
  p.vx+=p.face*([120,135,150,190][stage]);
  if(p.atkKind==='upper'){p.vy=Math.min(p.vy,-430);p.onGround=false;}
  if(p.atkKind==='slam'){p.vy=Math.max(p.vy,760);p.vx+=p.face*120;}
+ if(p.atkKind==='airm1'){ // hava yumruk yağmuru: havada asılı kal, son vuruş yere çakar
+  if(stage<3){p.vy=Math.min(p.vy,-85);p.vx+=p.face*70;}
+  else{p.vy=Math.max(p.vy,840);p.vx+=p.face*150;}}
  sfx('whoosh');
- const base=kurucu?[10,11,13,21]:muse?[8,9,11,20]:[7,8,9,15];
+ const base=p.atkKind==='airm1'?[8,9,11,19]:kurucu?[10,11,13,21]:muse?[8,9,11,20]:[7,8,9,15];
  const dmg=base[stage]+(sword?3:0);
  let kx=[150,175,210,640][stage],ky=stage===3?-300:0;
  if(p.atkKind==='upper'){kx=210;ky=-790;}
  if(p.atkKind==='slam'){kx=260;ky=860;}
+ if(p.atkKind==='airm1'){kx=stage===3?320:175;ky=stage===3?920:70;}
  const opts={};if(sword)opts.infect=2.5;
  if(stage===3){opts.ragdoll=true;opts.stun=p.atkKind==='slam'?.8:.55;opts.vrange=210;}
  const hit=meleeHit(p,sword?122:kurucu?98:muse?96:88,dmg,kx,ky,opts);
@@ -483,15 +505,98 @@ function doPunch(p){
   if(t){burst(t.x,t.y-70,'#ffffff',stage===3?26:11,260,.42,5);
    if(kurucu||stage===3)groundCracks(t.x,kurucu?'#c98a00':'#8a6a4a',stage===3?20:10);
    if(p.atkKind==='upper')addText(t.x,t.y-150,'UPPERCUT!','#ffe45e',23);
-   if(p.atkKind==='slam'){addText(t.x,GROUND-150,'DOWN SLAM!','#ff8a5a',23);groundCracks(t.x,'#6b4a2f',30);}}}
+   if(p.atkKind==='slam'){addText(t.x,GROUND-150,'DOWN SLAM!','#ff8a5a',23);groundCracks(t.x,'#6b4a2f',30);}
+   if(p.atkKind==='airm1'&&stage===3){addText(t.x,t.y-150,'HAVA ÇAKMASI!','#ffd84d',23);groundCracks(t.x,'#c98a00',30);dust(t.x,GROUND,18,p.face);sfx('groundBoom');}}}
  if(stage===3){p.combo=0;setLock(p,p.charId==='kurucu'?.34:.26,.3);}}
 
+/* ---------- Thragg yakalama hareketleri: hava yakalama / boğazdan kaldırma / kafa ezme ---------- */
+function grabCatch(p,range,vr){
+ return enemiesOf(p).find(e=>{const dx=(e.x-p.x)*p.face;
+  return dx>-18&&dx<range&&Math.abs(e.y-p.y)<vr&&e.grabbedBy<0&&!e.dead;})||null;}
+function grabHoldStart(p,t,kind,holdDur){
+ p.grabKind=kind;p.grabT=holdDur;p.grabSlot=t.slot;p.grabTick=0;
+ t.grabbedBy=p.slot;t.face=p.face;t.downT=0;t.getupT=0;t.ragdollT=0;t.invulnT=0;
+ t.stunT=Math.max(t.stunT,holdDur+.35);t.vx=0;t.vy=0;t.spin=0;t.spinV=0;
+ p.armorT=Math.max(p.armorT,holdDur+.25);G.hitstop=Math.max(G.hitstop,.07);}
+function grabFinishThrow(p,dmg,kx,ky,text){
+ const t=ownerOf(p.grabSlot);p.grabKind='';p.grabT=0;p.grabSlot=-1;
+ startAct(p,'dragThrow',.42);setLock(p,.82,.42);
+ if(t&&!t.dead){t.grabbedBy=-1;
+  damage(t,dmg*dmgMul(p),p,p.face*kx,ky,{ragdoll:true,stun:.65});
+  if(text)addText(t.x,t.y-165,text,'#ffd84d',24);
+  groundCracks(t.x,'#8a5f00',30);dust(t.x,GROUND,20,p.face);
+  zoomPunch(t.x,t.y-70,.11);G.shake=Math.max(G.shake,14);G.hitstop=Math.max(G.hitstop,.09);sfx('groundBoom');}}
+function updateKurucuGrab(p,dt){
+ if(!p.grabKind||p.dead)return;
+ p.grabT-=dt;
+ const t=p.grabSlot>=0?ownerOf(p.grabSlot):null;
+ if(p.grabKind==='airReach'){ // havada yakalama uzanışı
+  p.vx=p.face*620;p.vy=Math.min(p.vy,-60);p.armorT=Math.max(p.armorT,.15);
+  const c=grabCatch(p,112,190);
+  if(c){grabHoldStart(p,c,'airSlam',.85);startAct(p,'airSlam',.85);
+   addText(p.x,p.y-170,'HAVADA YAKALADI!','#ffd84d',23);
+   sfx('thraggGrowl');sfx('thraggPunch');speedLines(p.x,p.y,p.face,12,'rgba(255,220,150,.9)');
+   burst(c.x,c.y-92,'#ffd84d',24,300,.45,5);}
+  else if(p.grabT<=0){p.grabKind='';startAct(p,'recover',.42);setLock(p,.5,.42);
+   addText(p.x,p.y-150,'YAKALAYAMADI','#ffd84d',16);}}
+ else if(p.grabKind==='airSlam'){ // yakaladığını yere çak
+  p.vx=p.face*270;p.vy=Math.max(p.vy,900);p.armorT=Math.max(p.armorT,.2);
+  if(t&&!t.dead){t.grabbedBy=p.slot;t.face=p.face;t.stunT=Math.max(t.stunT,.3);
+   t.x=clamp(p.x+p.face*48,28,W-28);t.y=p.y+36;t.vx=p.face*270;t.vy=900;t.phase+=dt*18;
+   speedLines(p.x,p.y,p.face,4,'rgba(255,220,150,.8)');}
+  else{p.grabKind='';p.grabSlot=-1;return;}
+  if(p.onGround||p.y>=GROUND-3||p.grabT<=0){
+   p.y=Math.min(p.y,GROUND);p.vy=0;p.onGround=true;p.squash=.95;p.landT=Math.max(p.landT,.34);
+   grabFinishThrow(p,27,520,-300,'HAVADAN YERE ÇAKTI!');}}
+ else if(p.grabKind==='liftReach'||p.grabKind==='crushReach'){
+  const crush=p.grabKind==='crushReach';
+  p.vx=p.face*520;if(p.onGround)p.vy=Math.min(p.vy,0);
+  const c=grabCatch(p,116,170);
+  if(c){const fin=crush&&p.awakenT>0;
+   grabHoldStart(p,c,crush?'crushHold':'liftHold',crush?(fin?1.3:.95):1.05);
+   startAct(p,crush?'crushHold':'liftHold',crush?(fin?1.3:.95):1.05);
+   p.vx=0;
+   addText(p.x,p.y-175,crush?(fin?'HEAD CRUSH FINISHER!':'KAFA EZME!'):'BOĞAZDAN KALDIRDI!',
+    fin?'#ff5a4d':'#ffd84d',fin?27:23);
+   sfx(crush?'headCrush':'thraggGrowl');if(!crush)sfx('thraggPunch');
+   burst(c.x,c.y-110,crush?'#ff5a2a':'#ffd84d',26,300,.45,5);
+   zoomPunch(c.x,c.y-100,.08);}
+  else if(p.grabT<=0){p.grabKind='';startAct(p,'recover',.42);setLock(p,.5,.42);
+   addText(p.x,p.y-150,'YAKALAYAMADI','#ffd84d',16);}}
+ else if(p.grabKind==='liftHold'){ // tek elle havada beklet, sonra fırlat
+  p.vx=0;if(p.onGround)p.vy=0;p.armorT=Math.max(p.armorT,.15);
+  if(t&&!t.dead){t.grabbedBy=p.slot;t.face=p.face;t.stunT=Math.max(t.stunT,.3);
+   t.x=clamp(p.x+p.face*60,28,W-28);t.y=p.y-58+Math.sin(performance.now()*.006)*3;
+   t.vx=0;t.vy=0;t.phase+=dt*16; // çırpınma
+   if(Math.random()<.4)burst(t.x,t.y-96,'#ffd84d',2,120,.3,3.5);}
+  else{p.grabKind='';p.grabSlot=-1;return;}
+  if(p.grabT<=0)grabFinishThrow(p,23,760,-460,'SAVURUP FIRLATTI!');}
+ else if(p.grabKind==='crushHold'){ // kafa sıkma (kan yok): tik hasarı + sarsıntı, final fırlatma
+  const fin=p.awakenT>0;
+  p.vx=0;if(p.onGround)p.vy=0;p.armorT=Math.max(p.armorT,.15);
+  if(t&&!t.dead){t.grabbedBy=p.slot;t.face=p.face;t.stunT=Math.max(t.stunT,.3);
+   t.x=clamp(p.x+p.face*56,28,W-28);t.y=p.y-50;t.vx=0;t.vy=0;t.phase+=dt*20;
+   t.squash=Math.max(t.squash||0,.55);
+   p.grabTick-=dt;
+   if(p.grabTick<=0){p.grabTick=.3;damage(t,(fin?7:5)*dmgMul(p),p,0,0,{trueDmg:true});
+    sfx('headCrush');G.shake=Math.max(G.shake,fin?9:6);
+    burst(t.x,t.y-118,'#ff8a5a',12,220,.4,4.5);groundCracks(p.x,'#8a5f00',6);}
+   if(t.dead){p.grabKind='';p.grabSlot=-1;return;}}
+  else{p.grabKind='';p.grabSlot=-1;return;}
+  if(p.grabT<=0)grabFinishThrow(p,fin?25:15,700,-420,fin?'HEAD CRUSH FINISHER!':'KAFAYI EZİP ATTI!');}}
+
 function useAbility(p,idx){
- if(p.dead||p.freezeT>0||p.stunT>0||p.cd[idx]>0||p.lockT>0||p.downT>0||p.getupT>0||p.grabbedBy>=0||p.dragPhase>0)return false;
+ if(p.dead||p.freezeT>0||p.stunT>0||p.cd[idx]>0||p.lockT>0||p.downT>0||p.getupT>0||p.grabbedBy>=0||p.dragPhase>0||p.grabKind)return false;
  if(p.atkAnim>0&&p.atkAnim>(p.atkDur||.3)*.55)return false; // M1 erken iptal yok, son yarıda doğal geçiş var
  p.cdMax[idx]=abilityCooldown(p,idx);p.cd[idx]=p.cdMax[idx];p.atkAnim=0;p.bufferKind='';p.bufferT=0;
- const actDur=[.4,.55,.75,.95][idx];
- const lockDur=p.charId==='kurucu'?[2.05,.88,1.38,1.58][idx]:p.charId==='muse'?[.72,.78,1.05,.9][idx]:actDur+.42;
+ // Thragg varyantları: S+1 kaldırma, S+2 kafa ezme, havada 1 hava yakalama, yakında 2 el kesmesi
+ const foe0=p.charId==='kurucu'?nearestEnemy(p):null;
+ const kVar=p.charId!=='kurucu'?'':idx===0&&p.inp&&p.inp.block&&p.onGround?'lift':
+  idx===0&&!p.onGround?'airGrab':idx===1&&p.inp&&p.inp.block?'crush':
+  idx===1&&foe0&&(foe0.x-p.x)*p.face>-14&&(foe0.x-p.x)*p.face<114&&Math.abs(foe0.y-p.y)<150?'chop':'';
+ const actDur=kVar==='lift'||kVar==='crush'?.36:kVar==='airGrab'?.34:kVar==='chop'?.42:[.4,.55,.75,.95][idx];
+ const lockDur=kVar==='lift'?2.15:kVar==='crush'?(p.awakenT>0?2.45:2.05):kVar==='airGrab'?1.85:kVar==='chop'?.82:
+  p.charId==='kurucu'?[2.05,.88,1.38,1.58][idx]:p.charId==='muse'?[.72,.78,1.05,.9][idx]:actDur+.42;
  setLock(p,lockDur,Math.max(.3,lockDur-actDur));
  if(p.charId==='kurucu')p.armorT=Math.max(p.armorT,[.55,.36,.45,.45][idx]);
  if(p.charId==='muse')p.armorT=Math.max(p.armorT,[.4,.3,.35,.3][idx]);
@@ -500,11 +605,26 @@ function useAbility(p,idx){
   red:['summon','punchrain','headbutt','rage'],blue:['bow','potion','bow','drink'],
   green:['note','castline','noteburst','melody'],yellow:['throw','codebeam','place','throw'],
   purple:['dive','feathers','wind','skyhit'],muse:['glitchtp','inkslash','codeburst','clone']};
- startAct(p,(ACTS[p.charId]||[])[idx]||'cast',actDur);
+ startAct(p,kVar==='lift'?'liftReach':kVar==='crush'?'crushReach':kVar==='airGrab'?'airReach':kVar==='chop'?'chop':(ACTS[p.charId]||[])[idx]||'cast',actDur);
  const t=nearestEnemy(p),tx=t?t.x:p.x+p.face*260,m=dmgMul(p),id=p.charId;
  const aimY=t?t.y-70:p.y-72;
  if(id==='kurucu'){
-  if(idx===0){ // Yerde Sürükle (Thragg Ground Drag): sakin tek el boğaz yakalama -> sürükle -> çak/fırlat
+  if(kVar==='airGrab'){p.grabKind='airReach';p.grabT=.34;p.grabSlot=-1;
+   p.vx=p.face*620;p.vy=Math.min(p.vy,-90);p.armorT=Math.max(p.armorT,.45);
+   sfx('speedBurst');speedLines(p.x,p.y,p.face,16,'rgba(255,220,150,.9)');
+   addText(p.x,p.y-165,'HAVA YAKALAMA!','#ffd84d',21);}
+  else if(kVar==='lift'||kVar==='crush'){p.grabKind=kVar+'Reach';p.grabT=.36;p.grabSlot=-1;
+   p.vx=p.face*520;p.armorT=Math.max(p.armorT,.6);sfx('dash');
+   burst(p.x,p.y-10,'#ffd84d',12,200,.4,5);}
+  else if(kVar==='chop'){ // yakın mesafe el kesmesi (Piercing Hand chop varyantı)
+   p.vx=p.face*300;p.armorT=Math.max(p.armorT,.35);sfx('thraggChop');
+   speedLines(p.x+p.face*50,p.y,p.face,12,'rgba(255,220,150,.9)');
+   burst(p.x+p.face*66,p.y-84,'#ffe45e',30,380,.45,5.5);
+   if(meleeHit(p,124,25*m,700,-340,{ragdoll:true,stun:.6,vrange:170})){
+    G.hitstop=Math.max(G.hitstop,.1);G.shake=Math.max(G.shake,13);zoomPunch(p.x+p.face*70,p.y-84,.1);
+    addText(p.x+p.face*66,p.y-165,'EL KESMESİ!','#ffe45e',24);
+    const tC=nearestEnemy(p);if(tC)groundCracks(tC.x,'#c98a00',24);}}
+  else if(idx===0){ // Yerde Sürükle (Thragg Ground Drag): sakin tek el boğaz yakalama -> sürükle -> çak/fırlat
    p.dragPhase=1;p.dragT=.38;p.dragSlot=-1;p.vx=p.face*640;p.vy=Math.min(p.vy,-60);
    sfx('dash');burst(p.x,p.y-10,'#ffd84d',12,200,.4,5);}
   else if(idx===1){ // Delici El (Piercing Hand): gövde yatay uçuş dalışı, kol önde (mermi yok)
@@ -588,13 +708,16 @@ function useAbility(p,idx){
  return true;}
 
 function useSpecial(p){
- if(p.dead||p.specialCd>0||p.freezeT>0||p.stunT>0||p.lockT>0||p.downT>0||p.getupT>0||p.grabbedBy>=0)return false;
+ if(p.dead||p.specialCd>0||p.freezeT>0||p.stunT>0||p.lockT>0||p.downT>0||p.getupT>0||p.grabbedBy>=0||p.grabKind)return false;
  p.specialCdMax=specialCooldown(p);p.specialCd=p.specialCdMax;p.bufferKind='';p.bufferT=0;
  setLock(p,p.charId==='kurucu'?1.02:.95,.42);if(p.charId==='kurucu'||p.charId==='muse')p.armorT=Math.max(p.armorT,.8);startAct(p,p.charId==='kurucu'?'counter':'special',p.charId==='kurucu'?.75:.85);const t=nearestEnemy(p),tx=t?t.x:p.x+p.face*280,m=dmgMul(p);
- setMsg(charOf(p).name+': '+charOf(p).special+'!',1.6);
- if(p.charId==='kurucu'){p.counterT=.75;p.blockT=.75;p.vx=0;
-  addText(p.x,p.y-170,'ÇENE KIRAN HAZIR — vur bana!','#ffd84d',21);
-  burst(p.x,p.y-80,'#ffd84d',30,260,.6,6);sfx('roar');}
+ setMsg(charOf(p).name+': '+(p.charId==='kurucu'&&p.awakenT>0?"Regent's Execution":charOf(p).special)+'!',1.6);
+ if(p.charId==='kurucu'){const exec=p.awakenT>0;
+  p.counterT=exec?1:.75;p.blockT=exec?1:.75;p.vx=0;
+  if(exec)startAct(p,'execution',1);
+  addText(p.x,p.y-170,exec?"REGENT'S EXECUTION HAZIR — vur bana!":'ÇENE KIRAN HAZIR — vur bana!',
+   exec?'#ff5a4d':'#ffd84d',21);
+  burst(p.x,p.y-80,exec?'#ff5a2a':'#ffd84d',exec?44:30,300,.6,6);sfx('thraggGrowl');}
  else if(p.charId==='muse'){sfx('glitch');sfx('code');
   addZone(p,tx,320,.7,38*m,'#e0233a','shock',{kx:680,stun:.7});
   addZone(p,p.x,300,.45,24*m,'#19c8e6','shock',{kx:560});
@@ -644,11 +767,15 @@ function aiInput(p,dt){
  if(adx>64)inp[dx>0?'right':'left']=true;
  else if(Math.random()<.02)inp[dx>0?'left':'right']=true;
  if((dy<-70&&adx<260)||p.aiJumpT<=0){if(p.onGround||p.jumps<2)inp.jump=true;p.aiJumpT=rnd(1.4,3.2);}
- if(adx<96&&Math.abs(dy)<100&&p.atkCd<=0){inp.punch=true;if(p.combo===2&&Math.random()<.35)inp.jump=true;}
+ if(adx<96&&Math.abs(dy)<100&&p.atkCd<=0){inp.punch=true;if(p.combo===2&&Math.random()<.35)inp.jump=true;
+  if(p.charId==='kurucu'&&p.combo>=2&&p.onGround)inp[dx>0?'right':'left']=true;} // omuz darbesi akışı
  if(p.aiT<=0){p.aiT=rnd(.5,1.3);
   const r=Math.random();
   if(p.ulti>=100)inp.awaken=true;
   else if(p.specialCd<=0&&r<.16)inp.special=true;
+  else if(p.charId==='kurucu'&&adx<150&&Math.abs(dy)<130&&r<.3&&(p.cd[0]<=0||p.cd[1]<=0)){
+   inp.block=true;inp[p.cd[0]<=0&&Math.random()<.55?'a1':'a2']=true;} // S+1 kaldır / S+2 kafa ez
+  else if(p.charId==='kurucu'&&!p.onGround&&adx<240&&p.cd[0]<=0&&r<.42)inp.a1=true; // hava yakalama
   else if(r<.62){const i=(Math.random()*4)|0;if(p.cd[i]<=0)inp['a'+(i+1)]=true;}
   else if(r<.74&&adx>220)inp.dash=true;
   else if(r<.84&&adx<150)inp.block=true;}
@@ -662,7 +789,7 @@ function updateFighter(p,dt){
   if(Math.random()<.5)G.particles.push({x:p.x+rnd(-16,16),y:p.y-rnd(10,95),vx:rnd(-20,20),vy:rnd(-70,-25),life:.45,max:.45,color:'#ff2a2a',size:rnd(2,4.5)});
   if(p.infectTick<=0){p.infectTick=.5;damage(p,3,ownerOf(p.infectSrc),0,0,{trueDmg:true});}}
  p.atkCd-=dt;p.comboT-=dt;p.atkAnim-=dt;p.castAnim-=dt;p.hurt-=dt;p.dashCd-=dt;p.dashT-=dt;
- p.comboHitT-=dt;p.counterT-=dt;
+ p.comboHitT-=dt;p.counterT-=dt;p.shoulderCd-=dt;
  p.lockT-=dt;p.recoverT-=dt;p.armorT-=dt;p.invulnT-=dt;p.parryT-=dt;p.parryCd-=dt;
  p.landT-=dt;p.skidT-=dt;p.flinchT-=dt;p.bufferT-=dt;if(p.bufferT<=0)p.bufferKind='';
  p.ragdollT-=dt;p.stunT=Math.min(p.stunT,2.2);p.freezeT=Math.min(p.freezeT,2);
@@ -740,6 +867,7 @@ function updateFighter(p,dt){
      groundCracks(t2.x,'#8a5f00',36);dust(t2.x,GROUND,24,p.face);zoomPunch(t2.x,GROUND-60,.11);G.shake=Math.max(G.shake,14);G.hitstop=Math.max(G.hitstop,.09);sfx('groundBoom');}
     p.dragSlot=-1;}}
   else if(p.dragPhase===3){p.vx*=.86;if(p.dragT<=0){p.dragPhase=0;p.recoverT=Math.max(p.recoverT,.34);}}}
+ updateKurucuGrab(p,dt);
  if(p.flyT>0&&!p.dead){p.flyT-=dt;if(p.flyT<.5)p.armorT=Math.max(p.armorT,.2);
   if(p.flyT<=0){p.recoverT=Math.max(p.recoverT,.4);setLock(p,.45,.4);}G.trails.push({x:p.x,y:p.y,face:p.face,charId:p.charId,phase:p.phase,life:.3,awaken:true});
   if(p.flyT<.5){const t=nearestEnemy(p);
@@ -759,7 +887,7 @@ function updateFighter(p,dt){
     sfx(p.charId==='muse'?'glitch':p.charId==='kurucu'?'speedBurst':'punch');
     if(p.charId==='kurucu')sfx('thraggPunch');G.shake=Math.max(G.shake,7);}}}
  if(p.grabbedBy>=0&&!p.dead){const atk=ownerOf(p.grabbedBy);
-  if(atk&&!atk.dead&&atk.dragPhase===2&&atk.dragSlot===p.slot){p.prev=Object.assign({},p.inp);return;}
+  if(atk&&!atk.dead&&((atk.dragPhase===2&&atk.dragSlot===p.slot)||(atk.grabKind&&atk.grabSlot===p.slot))){p.prev=Object.assign({},p.inp);return;}
   // Sürükleyen öldü/kopdu/faz bitti: kurban asla kilitli kalmaz, yere düşüp kalkar
   p.grabbedBy=-1;p.stunT=Math.min(p.stunT,.25);
   if(p.onGround||p.y>=GROUND-4){p.y=Math.min(p.y,GROUND);startDown(p,.65);}
@@ -770,7 +898,7 @@ function updateFighter(p,dt){
  if(G.over)p.inp=blankInput();
  else if(p.control==='cpu')p.inp=aiInput(p,dt);
  if(p.control==='dummy')p.inp=blankInput();
- const frozen=p.freezeT>0||p.stunT>0||p.throneT>0||p.dragPhase>0||p.pierceT>0||p.hukumT>0||p.blitzT>0||p.grabbedBy>=0||p.lockT>0||p.downT>0||p.getupT>0||G.over;
+ const frozen=p.freezeT>0||p.stunT>0||p.throneT>0||p.dragPhase>0||p.grabKind||p.pierceT>0||p.hukumT>0||p.blitzT>0||p.grabbedBy>=0||p.lockT>0||p.downT>0||p.getupT>0||G.over;
  const kurucu=p.charId==='kurucu';
  // Thragg sakin yürür; hız patlaması dash'tedir. Diğerleri normal hızında.
  const spd=(kurucu?(p.onGround?(p.awakenT>0?228:178):252):c.speed*(p.awakenT>0?1.22:1))*(p.speedBuffT>0?1.35:1);
@@ -788,6 +916,9 @@ function updateFighter(p,dt){
   for(let i=0;i<4;i++)if(pressed(p,'a'+(i+1))){p.bufferKind='ability';p.bufferIdx=i;p.bufferT=.34;}
   if(pressed(p,'special')){p.bufferKind='special';p.bufferT=.34;}
   if(pressed(p,'punch')){p.bufferKind='punch';p.bufferT=.34;}}
+ if(!frozen&&kurucu&&p.inp.block&&p.onGround){
+  if(pressed(p,'a1'))useAbility(p,0);
+  else if(pressed(p,'a2'))useAbility(p,1);}
  if(!frozen&&p.blockT<=0){
   if(p.bufferKind&&p.bufferT>0){const bk=p.bufferKind,bi=p.bufferIdx;p.bufferKind='';p.bufferT=0;
    if(bk==='ability')useAbility(p,bi);else if(bk==='special')useSpecial(p);else doPunch(p);}
@@ -820,7 +951,7 @@ function updateFighter(p,dt){
   for(let i=0;i<4;i++)if(pressed(p,'a'+(i+1)))useAbility(p,i);
   if(pressed(p,'special'))useSpecial(p);
   if(pressed(p,'awaken'))tryAwaken(p);
- }else if(p.onGround&&p.dragPhase===0&&p.pierceT<=0&&p.flyT<=0&&p.hukumT<=0&&p.dashT<=0&&
+ }else if(p.onGround&&p.dragPhase===0&&!p.grabKind&&p.pierceT<=0&&p.flyT<=0&&p.hukumT<=0&&p.dashT<=0&&
    !['dive','flightpunch','headbutt'].includes(p.actKind))p.vx*=Math.pow(.002,dt);
  if(p.dashT>0)G.trails.push({x:p.x,y:p.y,face:p.face,charId:p.charId,phase:p.phase,life:.28,awaken:p.awakenT>0});
  const prevY=p.y;
@@ -834,7 +965,7 @@ function updateFighter(p,dt){
    if(impact>720){G.shake=Math.max(G.shake,6);sfx(p.charId==='kurucu'?'groundBoom':'boom');}}
   p.y=floor;p.vy=0;p.onGround=true;p.jumps=0;p.spin=0;p.spinV=0;
   if(wasAir&&!p.dead&&p.grabbedBy<0&&p.dragPhase===0&&
-     (p.ragdollT>0||impact>640||(p.stunT>.35&&impact>440)))
+     (p.ragdollT>0||impact>640||(p.stunT>.35&&impact>440))&&!p.grabKind)
    startDown(p,.62+impact/2300);
   else if(wasAir&&impact>760&&p.lockT<=0)setLock(p,.2,.24);}
  else p.onGround=false;
@@ -967,31 +1098,40 @@ function drawStick(c,p,x,y,s,alpha,preview){
  const grabbed=!preview&&p.grabbedBy>=0;
  const downed=!preview&&p.downT>0,getup=!preview&&p.getupT>0;
  let lean=0,crouch=0,legPose='',targetRot=0;
- if(grabbed)targetRot=1.22+Math.sin((p.phase||0)*1.7)*.07; // yerde yatık, kafa önde
+ if(grabbed){const atk2=G.fighters.find(f=>f.slot===p.grabbedBy);
+  const gk=atk2?atk2.grabKind:'';
+  if(gk==='liftHold'||gk==='crushHold')targetRot=.1+Math.sin((p.phase||0)*1.9)*.09; // havada asılı çırpınır
+  else if(gk==='airSlam')targetRot=1.35+Math.sin((p.phase||0)*1.7)*.08; // havadan çakılırken yatık
+  else targetRot=1.22+Math.sin((p.phase||0)*1.7)*.07;} // yerde yatık, kafa önde
  else if(downed)targetRot=1.42; // yerde yatıyor
  else if(getup)targetRot=clamp(p.getupT/.55,0,1)*1.28; // yatarken diz çöküp kalkışa akar
  else if(!preview&&p.flyT>0){const spin=p.flyT<.5?Math.sin((0.5-p.flyT)*Math.PI*2)*.55:0;
   targetRot=.5+spin;} // uçuş: bir kol önde, dalışta spin
- else if(act==='pierce'||act==='flightpunch'||act==='dive'||act==='headbutt')targetRot=.78*astrike+.18;
+ else if(act==='pierce'||act==='flightpunch'||act==='dive'||act==='headbutt'||act==='airReach')targetRot=.78*astrike+.18;
+ else if(act==='airSlam')targetRot=.55;
  else if(act==='linestorm')targetRot=Math.sin(aprog*Math.PI*4)*.35;
  else if(!preview&&p.atkAnim>0){const mp=clamp(1-(p.atkAnim||0)/(p.atkDur||.3),0,1);
   const msw=mp<.26?-(mp/.26):Math.sin((mp-.26)/.74*Math.PI);
   lean=msw*(p.atkStage===3?17:11);crouch=Math.max(0,msw)*(p.atkStage===3?7:3);
   if(p.atkKind==='upper'){lean=-6*Math.max(0,msw);crouch=-4;}
+  if(p.atkKind==='shoulder'){lean=26*Math.max(0,msw);crouch=8*Math.max(0,msw);}
+  if(p.atkKind==='airm1'){lean=15*Math.max(0,msw);crouch=6*Math.max(0,msw);}
   if(p.atkKind==='slam'){lean=20*Math.max(0,msw);crouch=10*Math.max(0,msw);}
-  legPose=mp>.2&&mp<.85?'lunge':'';}
+  legPose=p.atkKind==='shoulder'?'lunge':p.atkKind==='airm1'?'trail':mp>.2&&mp<.85?'lunge':'';}
  if(act){const L={dragReach:20,drag:24,dragThrow:16,hukum:aprog<.5?-9:27,laser:-15,codebeam:-13,breath:23,
    swordslash:19,penslash:17,stomp:12,punchrain:15,headbutt:20,bow:5,drink:-11,note:8,castline:12,
    icethrow:14,throw:14,potion:14,feathers:12,rage:-11,awaken:-12,special:-10,hidden:-9,melody:-7,
-   wind:16,noteburst:-9,summon:10,draw:12,place:13,skyhit:aprog<.5?-8:22,counter:-5,recover:-7,getup:14,down:0,glitchtp:22,inkslash:19,codeburst:-10,clone:-8};
+   wind:16,noteburst:-9,summon:10,draw:12,place:13,skyhit:aprog<.5?-8:22,counter:-5,recover:-7,getup:14,down:0,glitchtp:22,inkslash:19,codeburst:-10,clone:-8,airReach:22,airSlam:18,liftReach:20,liftHold:-6,crushReach:20,crushHold:13,chop:21,execution:-7};
   lean=(L[act]!==undefined?L[act]:8)*(act==='drag'?1:aswing===0?1:Math.max(.25,Math.abs(aswing)))*(aswing<0?.45:1);
   if(act==='drag')lean=24;
+  if(act==='liftHold')lean=-6; // sakin, tek kol havada
+  if(act==='crushHold')lean=13;
   crouch=({hukum:aprog<.5?-5:17,summon:13,draw:14,place:15,stomp:11,rage:12,awaken:13,special:11,
-   hidden:10,noteburst:10,wind:9,skyhit:aprog<.5?-4:14,recover:8,getup:15,codeburst:12,clone:11,glitchtp:6}[act]||4)*Math.max(astrike,awind*.7);
+   hidden:10,noteburst:10,wind:9,skyhit:aprog<.5?-4:14,recover:8,getup:15,codeburst:12,clone:11,glitchtp:6,liftHold:-3,crushHold:10,chop:7,execution:12}[act]||4)*Math.max(astrike,awind*.7);
   legPose={dragReach:'lunge',drag:'run',hukum:aprog<.5?'tuck':'kneel',laser:'brace',codebeam:'brace',
    breath:'lunge',swordslash:'lunge',penslash:'lunge',stomp:'stomp',bow:'wide',summon:'crouch',
    draw:'crouch',place:'crouch',rage:'crouch',awaken:'crouch',special:'crouch',recover:'brace',getup:'kneel',pierce:'trail',
-   flightpunch:'trail',dive:'trail',headbutt:'trail',counter:'brace',punchrain:'lunge',glitchtp:'lunge',inkslash:'lunge',codeburst:'crouch',clone:'crouch'}[act]||legPose;}
+   flightpunch:'trail',dive:'trail',headbutt:'trail',counter:'brace',punchrain:'lunge',glitchtp:'lunge',inkslash:'lunge',codeburst:'crouch',clone:'crouch',airReach:'trail',airSlam:'trail',liftReach:'lunge',liftHold:'brace',crushReach:'lunge',crushHold:'crouch',chop:'lunge',execution:'brace'}[act]||legPose;}
  if(!preview&&!act&&p.recoverT>0){lean-=7*clamp(p.recoverT/.35,0,1);crouch+=7*clamp(p.recoverT/.35,0,1);legPose=legPose||'brace';}
  if(!preview&&p.landT>0){crouch+=13*clamp(p.landT/.35,0,1);lean+=4*clamp(p.landT/.35,0,1);legPose=legPose||'crouch';}
  if(!preview&&p.skidT>0&&p.onGround){lean-=13*clamp(p.skidT/.24,0,1);crouch+=5;legPose='brace';}
@@ -1042,7 +1182,13 @@ function drawStick(c,p,x,y,s,alpha,preview){
   const wind=prog<.26?-(prog/.26):Math.sin((prog-.26)/.74*Math.PI);
   const st=p.atkStage||0,kind=p.atkKind||'m1';
   const ext=wind*(st===3?56:44);
-  if(kind==='upper'){h1x=16+ext*.35;h1y=shY-46*Math.max(0,wind);e1x=13;e1y=shY-12;
+  if(kind==='shoulder'){h1x=26+18*Math.max(0,wind);h1y=shY+16;e1x=18;e1y=shY+26; // omuz önde, kol göğüste
+   h2x=-30;h2y=hipY+16;e2x=-20;e2y=shY+24;}
+  else if(kind==='airm1'){const alt=st%2===0; // havada dönüşümlü aşağı yumruk yağmuru
+   const px=20+30*Math.max(0,wind),py=shY+18+30*Math.max(0,wind);
+   if(alt){h1x=px;h1y=py;e1x=px*.55;e1y=shY+14;h2x=-18;h2y=shY-24;e2x=-14;e2y=shY-4;}
+   else{h2x=px;h2y=py;e2x=px*.55;e2y=shY+14;h1x=-18;h1y=shY-24;e1x=-14;e1y=shY-4;}}
+  else if(kind==='upper'){h1x=16+ext*.35;h1y=shY-46*Math.max(0,wind);e1x=13;e1y=shY-12;
    h2x=-17;h2y=hipY+12;e2x=-14;e2y=shY+22;}
   else if(kind==='slam'||kind==='counter'){h1x=ext*.75;h1y=shY-40+64*Math.max(0,wind);e1x=ext*.42;e1y=shY-14+30*Math.max(0,wind);
    h2x=-16;h2y=shY-28+40*Math.max(0,wind);e2x=-13;e2y=shY-4;}
@@ -1061,6 +1207,23 @@ function drawStick(c,p,x,y,s,alpha,preview){
   else if(act==='dragThrow'){const a=-2.4+aprog*3.4; // savurma yayı
    h2x=Math.cos(a)*52;h2y=shY+14+Math.sin(a)*52;e2x=Math.cos(a)*28;e2y=shY+10+Math.sin(a)*28;
    h1x=-20;h1y=hipY+12;e1x=-15;e1y=shY+22;}
+  else if(act==='airReach'){h1x=34+32*S-14*Wd;h1y=shY-22;e1x=22+18*S;e1y=shY-8; // havada boğaza uzanma
+   h2x=-32;h2y=hipY+12;e2x=-20;e2y=shY+20;}
+  else if(act==='airSlam'){h1x=52;h1y=hipY+30;e1x=34;e1y=shY+30; // rakibi aşağı bastırır
+   h2x=-34;h2y=shY-26;e2x=-22;e2y=shY-6;}
+  else if(act==='liftReach'||act==='crushReach'){h1x=30+34*S-16*Wd;h1y=shY-18;e1x=20+18*S;e1y=shY-4;
+   if(act==='crushReach'){h2x=24+28*S;h2y=shY-26;e2x=16+14*S;e2y=shY-8;} // iki el kafaya
+   else{h2x=-26;h2y=hipY+14;e2x=-18;e2y=shY+22;}}
+  else if(act==='liftHold'){const tr=Math.sin(performance.now()*.02)*2;
+   h1x=58;h1y=shY-52+tr;e1x=38;e1y=shY-30; // tek kol havada, rakip elinde asılı
+   h2x=-24;h2y=hipY+16;e2x=-17;e2y=shY+24;} // diğer kol sakin yanda (Thragg pozu)
+  else if(act==='crushHold'){const sq2=Math.sin(performance.now()*.03)*3;
+   h1x=54;h1y=shY-42+sq2;e1x=36;e1y=shY-22; // iki el rakibin kafasında sıkar
+   h2x=48;h2y=shY-30-sq2;e2x=32;e2y=shY-10;}
+  else if(act==='chop'){const a=-2.7+aprog*3.9; // tepeden el kesmesi yayı
+   h1x=Math.cos(a)*54;h1y=shY+4+Math.sin(a)*54;e1x=Math.cos(a)*30;e1y=shY+2+Math.sin(a)*30;
+   h2x=-24;h2y=hipY+14;e2x=-17;e2y=shY+22;}
+  else if(act==='execution'){h1x=22;h1y=shY+2;e1x=16;e1y=shY+20;h2x=20;h2y=shY+24;e2x=13;e2y=shY+30;} // sakin infaz gardı
   else if(act==='pierce'||act==='flightpunch'||act==='dive'){h1x=62;h1y=shY-4;e1x=36;e1y=shY+2; // kol önde delici
    h2x=-38;h2y=hipY+10;e2x=-22;e2y=shY+20;}
   else if(act==='headbutt'){h1x=-30;h1y=hipY+12;e1x=-20;e1y=shY+22;h2x=-34;h2y=hipY+4;e2x=-22;e2y=shY+16;}
